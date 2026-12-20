@@ -3,6 +3,18 @@ import type { User } from '../../users/types'
 import type { clientAction } from '../pages/board'
 import { STATUSES, type Ticket } from '../types'
 
+function formatDate(isoString: string): string {
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return isoString.slice(0, 10)
+
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date)
+}
+
 const PRIORITY_STYLES = {
   Low: 'bg-gray-200 text-gray-700',
   Medium: 'bg-amber-100 text-amber-800',
@@ -29,7 +41,7 @@ export function TicketCard({ ticket, users }: { ticket: Ticket; users: User[] })
         <span className={`mr-1.5 inline-block rounded px-1.5 ${PRIORITY_STYLES[ticket.priority]}`}>{ticket.priority}</span>
         {assignee?.name ?? 'Belum ada assignee'}
       </p>
-      <p className='meta'>Dibuat {ticket.createdAt.slice(0, 10)}</p>
+      <p className='meta'>Dibuat {formatDate(ticket.createdAt)}</p>
       <div className='flex justify-between gap-2'>
         <select aria-label={`Status ${ticket.title}`} value={ticket.status} onChange={(e) => changeStatus(e.target.value)}>
           {STATUSES.map((status) => (

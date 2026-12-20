@@ -7,6 +7,18 @@ import { EditTicketForm } from '../components/edit-ticket-form'
 import type { Ticket } from '../types'
 import type { Route } from './+types/ticket-detail'
 
+function formatDate(isoString: string): string {
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return isoString.slice(0, 10)
+
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date)
+}
+
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const [ticket, comments, users] = await Promise.all([api<Ticket>(`/tickets/${params.id}`), api<Comment[]>(`/tickets/${params.id}/comments`), api<User[]>('/users')])
   return { ticket, comments, users }
@@ -34,7 +46,7 @@ export default function TicketDetail({ loaderData }: Route.ComponentProps) {
     <div className='mx-auto max-w-2xl'>
       <Link to='/'>← Kembali ke papan</Link>
       <p className='meta'>
-        Tiket #{ticket.id} · Dibuat {ticket.createdAt.slice(0, 10)} · Diperbarui {ticket.updatedAt.slice(0, 10)}
+        Tiket #{ticket.id} · Dibuat {formatDate(ticket.createdAt)} · Diperbarui {formatDate(ticket.updatedAt)}
       </p>
 
       <EditTicketForm key={ticket.id} initialTicket={ticket} users={users} />
