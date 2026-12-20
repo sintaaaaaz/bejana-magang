@@ -21,7 +21,8 @@ export function storeTicket(req: Request, res: Response) {
   if (typeof description !== 'string') return badRequest(res, 'Deskripsi tidak valid')
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
 
-  created(res, createTicket({ title, description, priority, assigneeId }))
+  const normalizedAssigneeId = assigneeId === '' || assigneeId === null ? null : Number(assigneeId)
+  created(res, createTicket({ title, description, priority, assigneeId: normalizedAssigneeId }))
 }
 
 export function replaceTicket(req: Request<Params>, res: Response) {
@@ -31,7 +32,8 @@ export function replaceTicket(req: Request<Params>, res: Response) {
   if (!isStatus(status)) return badRequest(res, 'Status tidak valid')
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
 
-  const ticket = updateTicket(Number(req.params.id), { title, description, status, priority, assigneeId })
+  const normalizedAssigneeId = assigneeId === '' || assigneeId === null ? null : Number(assigneeId)
+  const ticket = updateTicket(Number(req.params.id), { title, description, status, priority, assigneeId: normalizedAssigneeId })
   if (!ticket) return notFound(res)
   ok(res, ticket)
 }
