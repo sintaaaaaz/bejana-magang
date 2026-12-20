@@ -31,6 +31,7 @@ export function deleteTicket(id: number): boolean {
   const index = db.tickets.findIndex((t) => t.id === id)
   if (index === -1) return false
   db.tickets.splice(index, 1)
+  db.comments = db.comments.filter((comment) => comment.ticketId !== id)
   writeDb(db)
   return true
 }
