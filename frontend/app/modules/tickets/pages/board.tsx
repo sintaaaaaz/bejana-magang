@@ -25,8 +25,14 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function Board({ loaderData }: Route.ComponentProps) {
-  const { tickets, users } = loaderData
+  const { users } = loaderData
+  const [tickets, setTickets] = useState<Ticket[]>(loaderData.tickets)
   const [assigneeFilter, setAssigneeFilter] = useState<number | null>(null)
+
+  async function refreshTickets() {
+    const latestTickets = await api<Ticket[]>('/tickets')
+    setTickets(latestTickets)
+  }
 
   const visibleTickets = assigneeFilter === null ? tickets : tickets.filter((t) => t.assigneeId === assigneeFilter)
 
