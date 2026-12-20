@@ -5,6 +5,7 @@ import { NewTicketForm } from '../components/new-ticket-form'
 import { TicketCard } from '../components/ticket-card'
 import { STATUSES, type Ticket } from '../types'
 import type { Route } from './+types/board'
+import { TicketSearch } from '../components/ticket-search'
 
 export async function clientLoader() {
   const [tickets, users] = await Promise.all([api<Ticket[]>('/tickets'), api<User[]>('/users')])
@@ -28,17 +29,30 @@ export default function Board({ loaderData }: Route.ComponentProps) {
   const { users } = loaderData
   const [tickets, setTickets] = useState<Ticket[]>(loaderData.tickets)
   const [assigneeFilter, setAssigneeFilter] = useState<number | null>(null)
-
+  const [searchQuery, setSearchQuery] = useState<string>('')
   async function refreshTickets() {
     const latestTickets = await api<Ticket[]>('/tickets')
     setTickets(latestTickets)
   }
 
-  const visibleTickets = assigneeFilter === null ? tickets : tickets.filter((t) => t.assigneeId === assigneeFilter)
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
+  const visibleTickets = tickets.filter((ticket) => {
+    const matchesAssignee = assigneeFilter === null || ticket.assigneeId === assigneeFilter
+    const matchesSearch =
+      normalizedQuery === '' ||
+      ticket.title.toLocaleLowerCase().includes(normalizedQuery)
+    return matchesAssignee && matchesSearch
+  })
 
   return (
     <>
       <NewTicketForm users={users} />
+
+      <TicketSearch value={searchQuery} onChange={setSearchQuery} />
+
+      {visibleTickets.length === 0 && (
+        <p className='mb-4 text-sm text-gray-600'>Tidak ada tiket yang cocok.</p>
+      )}
 
       <label className='mb-4 max-w-60'>
         Assignee
