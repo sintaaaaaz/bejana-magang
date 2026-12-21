@@ -24,7 +24,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
       window.location.href = '/login'
     }
-    throw new Error('Silakan login terlebih dahulu')
+    throw new Error('Password yang anda masukkan salah')
   }
 
   if (!response.ok) {
