@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import { useFetcher } from 'react-router'
 import type { User } from '../../users/types'
 import type { clientAction } from '../pages/board'
-import { PRIORITIES } from '../types'
+import { PRIORITIES, type Ticket } from '../types'
 
-export function NewTicketForm({ users }: { users: User[] }) {
+export function NewTicketForm({ users, tickets = [] }: { users: User[]; tickets?: Ticket[] }) {
   const fetcher = useFetcher<typeof clientAction>()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -13,6 +13,10 @@ export function NewTicketForm({ users }: { users: User[] }) {
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data && !fetcher.data.error) dialogRef.current?.close()
   }, [fetcher.state, fetcher.data])
+
+function countActiveTickets(userId: number): number {
+    return tickets.filter((ticket) => ticket.assigneeId === userId && ticket.status !== 'Done').length
+  }
 
   return (
     <>
@@ -46,11 +50,11 @@ export function NewTicketForm({ users }: { users: User[] }) {
           </label>
           <label>
             Assignee
-            <select name='assigneeId'>
-              <option value=''>Belum ditentukan</option>
+            <select name='assigneeId' defaultValue=''>
+              <option value=''>Otomatis (Beban paling sedikit)</option>
               {users.map((user) => (
                 <option key={user.id} value={user.id}>
-                  {user.name}
+                  {user.name} ({countActiveTickets(user.id)} tiket aktif)
                 </option>
               ))}
             </select>

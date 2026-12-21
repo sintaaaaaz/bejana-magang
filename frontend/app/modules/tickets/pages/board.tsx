@@ -46,7 +46,7 @@ export default function Board({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <NewTicketForm users={users} />
+      <NewTicketForm users={users} tickets={tickets} />
 
       <TicketSearch value={searchQuery} onChange={setSearchQuery} />
 

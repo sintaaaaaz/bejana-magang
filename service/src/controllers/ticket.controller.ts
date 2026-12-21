@@ -1,9 +1,30 @@
 import type { Request, Response } from 'express'
 import { createTicket, deleteTicket, findAllTickets, findTicket, updateTicket } from '../models/ticket.model.ts'
+import { findAllUsers } from '../models/user.model.ts'
 import { isPriority, isStatus, isText } from '../validation.ts'
 import { badRequest, created, noContent, notFound, ok } from '../views/response.ts'
 
 type Params = { id: string }
+
+function pickLeastBusyUserId(): number | null {
+  const users = findAllUsers()
+  if (users.length === 0) return null
+
+  const tickets = findAllTickets()
+  let selectUserId = users[0].id
+  let lowestCount = Infinity
+
+  for (const user of users) {
+    const activeTicketCount = tickets.filter(
+      (ticket) => ticket.assigneeId === user.id && ticket.status !== 'Done'
+    ).length
+    if (activeTicketCount < lowestCount) {
+      lowestCount = activeTicketCount
+      selectUserId = user.id
+    }
+  }
+  return selectUserId
+}
 
 export function listTickets(_req: Request, res: Response) {
   ok(res, findAllTickets())
@@ -21,7 +42,8 @@ export function storeTicket(req: Request, res: Response) {
   if (typeof description !== 'string') return badRequest(res, 'Deskripsi tidak valid')
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
 
-  const normalizedAssigneeId = assigneeId === '' || assigneeId === null ? null : Number(assigneeId)
+  const isAutoOrEmpty = assigneeId === '' || assigneeId === null || assigneeId === 'auto'
+  const normalizedAssigneeId = isAutoOrEmpty ? pickLeastBusyUserId() : Number(assigneeId)
   created(res, createTicket({ title, description, priority, assigneeId: normalizedAssigneeId }))
 }
 
