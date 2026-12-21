@@ -1,10 +1,19 @@
 import type { Comment, Database, Priority, Status, Ticket, User } from './types.ts'
+import crypto from 'node:crypto'
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex')
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex')
+  return `${salt}:${hash}`
+}
+
+const DEFAULT_PASSWORD_HASH = hashPassword('password123')
 
 const users: User[] = [
-  { id: 1, name: 'Andi Pratama', email: 'andi@contoh.test' },
-  { id: 2, name: 'Sari Wulandari', email: 'sari@contoh.test' },
-  { id: 3, name: 'Budi Santoso', email: 'budi@contoh.test' },
-  { id: 4, name: 'Dewi Lestari', email: 'dewi@contoh.test' }
+  { id: 1, name: 'Andi Pratama', email: 'andi@contoh.test', passwordHash: DEFAULT_PASSWORD_HASH },
+  { id: 2, name: 'Sari Wulandari', email: 'sari@contoh.test', passwordHash: DEFAULT_PASSWORD_HASH },
+  { id: 3, name: 'Budi Santoso', email: 'budi@contoh.test',passwordHash: DEFAULT_PASSWORD_HASH },
+  { id: 4, name: 'Dewi Lestari', email: 'dewi@contoh.test', passwordHash:DEFAULT_PASSWORD_HASH }
 ]
 
 // Waktu relatif terhadap hari ini. `time` ditulis dalam WIB (UTC+7).

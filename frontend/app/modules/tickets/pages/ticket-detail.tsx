@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { api } from '../../../shared/api'
 import { CommentSection } from '../../comments/components/comment-section'
 import type { Comment } from '../../comments/types'
@@ -6,6 +6,8 @@ import type { User } from '../../users/types'
 import { EditTicketForm } from '../components/edit-ticket-form'
 import type { Ticket } from '../types'
 import type { Route } from './+types/ticket-detail'
+import { clearAuthSession, getCurrentUser } from '../../../shared/auth'
+import { useEffect } from 'react'
 
 function formatDate(isoString: string): string {
   const date = new Date(isoString)
@@ -40,7 +42,20 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
 }
 
 export default function TicketDetail({ loaderData }: Route.ComponentProps) {
+  const navigate = useNavigate()
+  const currentUser = getCurrentUser()
   const { ticket, comments, users } = loaderData
+
+  useEffect(() => {
+    if (!currentUser) {
+      clearAuthSession()
+      navigate('/login', { replace: true })
+    }
+  }, [currentUser, navigate])
+  
+  if (!currentUser) {
+    return <p className='p-4 text-sm text-gray-600'>Mengalihkan ke halaman login...</p>
+  }
 
   return (
     <div className='mx-auto max-w-2xl'>
