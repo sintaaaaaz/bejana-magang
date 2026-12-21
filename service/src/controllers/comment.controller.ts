@@ -14,12 +14,14 @@ export function listComments(req: Request<Params>, res: Response) {
 }
 
 export function storeComment(req: Request<Params>, res: Response) {
-  const { authorId, body } = req.body ?? {}
+  const authorId = req.user?.id
+  if (!authorId) return badRequest(res, 'Penulis tidak valid')
+
+  const {body} = req.body ?? {}
   if (!isText(body)) return badRequest(res, 'Komentar wajib diisi')
 
   const ticketId = Number(req.params.id)
   if (!findTicket(ticketId)) return notFound(res)
-  if (!userExists(authorId)) return badRequest(res, 'Penulis tidak valid')
 
   created(res, createComment({ ticketId, authorId, body }))
 }

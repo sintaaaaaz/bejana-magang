@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../../../shared/api'
 import type { User } from '../../users/types'
 import { NewTicketForm } from '../components/new-ticket-form'
@@ -6,6 +6,9 @@ import { TicketCard } from '../components/ticket-card'
 import { STATUSES, type Ticket } from '../types'
 import type { Route } from './+types/board'
 import { TicketSearch } from '../components/ticket-search'
+import { useNavigate } from 'react-router'
+import { clearAuthSession, getCurrentUser } from '../../../shared/auth'
+
 
 export async function clientLoader() {
   const [tickets, users] = await Promise.all([api<Ticket[]>('/tickets'), api<User[]>('/users')])
@@ -26,10 +29,28 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function Board({ loaderData }: Route.ComponentProps) {
+  const navigate = useNavigate()
+  const currentUser = getCurrentUser()
   const { users } = loaderData
   const [tickets, setTickets] = useState<Ticket[]>(loaderData.tickets)
   const [assigneeFilter, setAssigneeFilter] = useState<number | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
+
+  useEffect(() => {
+    if (!currentUser) {
+      navigate('/login', { replace: true })
+    }
+  }, [currentUser, navigate])
+
+  function handleLogout() {
+    clearAuthSession()
+    navigate('/login', { replace: true })
+  }
+
+  if (!currentUser) {
+    return <p className='p-4 text-sm text-gray-600'>Mengalihkan ke halaman login...</p>
+  }
+
   async function refreshTickets() {
     const latestTickets = await api<Ticket[]>('/tickets')
     setTickets(latestTickets)
@@ -46,6 +67,19 @@ export default function Board({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
+      <div className='mb-4 flex items-center justify-between border-b pb-2'>
+  <span>
+    Login sebagai: <strong>{currentUser.name}</strong>
+  </span>
+  <button
+    type='button'
+    onClick={handleLogout}
+    className='rounded border px-3 py-1 text-sm'
+  >
+    Logout
+  </button>
+</div>
+
       <NewTicketForm users={users} tickets={tickets} />
 
       <TicketSearch value={searchQuery} onChange={setSearchQuery} />

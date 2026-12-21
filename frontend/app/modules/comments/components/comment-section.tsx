@@ -15,7 +15,7 @@ export function CommentSection({ ticketId, comments, users }: { ticketId: number
           <p>{comment.body}</p>
         </article>
       ))}
-      <CommentForm key={ticketId} users={users} />
+      <CommentForm key={ticketId}/>
     </section>
   )
 }

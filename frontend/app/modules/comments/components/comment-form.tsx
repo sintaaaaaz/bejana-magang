@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useFetcher } from 'react-router'
 import type { clientAction } from '../../tickets/pages/ticket-detail'
-import type { User } from '../../users/types'
+import { getCurrentUser } from '../../../shared/auth'
 
-export function CommentForm({ users }: { users: User[] }) {
+export function CommentForm() {
   const fetcher = useFetcher<typeof clientAction>()
   const textRef = useRef<HTMLTextAreaElement>(null)
-  const [authorId, setAuthorId] = useState(users[0].id)
+  const currentUser = getCurrentUser() // Fungsi ini harus mengembalikan user yang sedang login
   const [body, setBody] = useState('')
 
   useEffect(() => {
@@ -16,21 +16,14 @@ export function CommentForm({ users }: { users: User[] }) {
   function send(event: FormEvent) {
     event.preventDefault()
     if (!body.trim()) return textRef.current?.focus()
-    fetcher.submit({ intent: 'comment', authorId, body }, { method: 'post', encType: 'application/json' })
+    fetcher.submit({ intent: 'comment', body }, { method: 'post', encType: 'application/json' })
   }
 
   return (
     <form className='grid gap-3' onSubmit={send}>
-      <label>
-        Penulis
-        <select value={authorId} onChange={(e) => setAuthorId(Number(e.target.value))}>
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <p className='text-sm text-gray-600'>
+        Penulis komentar: <strong>{currentUser?.name ?? 'User yang login'}</strong>
+      </p>
       <label>
         Komentar
         <textarea ref={textRef} rows={3} required value={body} onChange={(e) => setBody(e.target.value)} />
